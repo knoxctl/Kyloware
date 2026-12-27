@@ -3,6 +3,7 @@ package dev.kyloware.mixin;
 import dev.kyloware.client.GameAccess;
 import dev.kyloware.signals.KeyPressSignal;
 import dev.kyloware.ui.screens.ControlScreen;
+import dev.kyloware.ui.screens.HudEditorScreen;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
@@ -17,6 +18,11 @@ public class KeyboardHandlerMixin {
     private void kyloware$keyPress(long windowHandle, int action, KeyEvent keyEvent, CallbackInfo ci) {
         if (action == 1 && keyEvent.key() == GLFW.GLFW_KEY_RIGHT_SHIFT && GameAccess.MC.screen == null) {
             GameAccess.MC.setScreen(new ControlScreen());
+            ci.cancel();
+            return;
+        }
+        if (action == 1 && keyEvent.key() == GLFW.GLFW_KEY_RIGHT_ALT && GameAccess.MC.screen == null) {
+            GameAccess.MC.setScreen(new HudEditorScreen());
             ci.cancel();
             return;
         }
