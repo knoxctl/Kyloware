@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "kyloware",
+  "version": "${version}",
+  "name": "KyloWare",
+  "authors": [],
+  "icon": "assets/kyloware/icon.png",
+  "description": "KyloWare client.",
+  "environment": "client",
+  "accessWidener": "kyloware.accesswidener",
+  "entrypoints": {
+    "client": [
+      "dev.kyloware.KyloWare"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "kyloware.mixins.json"
+  ]
+}
