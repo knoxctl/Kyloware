@@ -2,6 +2,8 @@ package dev.kyloware.bootstrap;
 
 import dev.kyloware.KyloWare;
 import dev.kyloware.client.ClientServices;
+import dev.kyloware.features.hud.WatermarkHud;
+import dev.kyloware.features.movement.SprintFeature;
 import dev.kyloware.registry.FeatureRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -14,7 +16,15 @@ public final class Bootstrapper {
         if (this.clientBooted) {
             return;
         }
+
         ClientServices.featureRegistry = new FeatureRegistry();
+        FeatureRegistry registry = ClientServices.featureRegistry;
+
+        registry.register(new SprintFeature());
+        WatermarkHud watermark = new WatermarkHud();
+        registry.register(watermark);
+        watermark.enable();
+
         this.clientBooted = true;
         KyloWare.LOGGER.info("KyloWare client initialization completed.");
     }

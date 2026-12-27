@@ -6,7 +6,11 @@
   "priority": 1000,
   "mixinPriority": 1000,
   "mixins": [],
-  "client": [],
+  "client": [
+    "GuiMixin",
+    "KeyboardHandlerMixin",
+    "MinecraftMixin"
+  ],
   "injectors": {
     "defaultRequire": 0,
     "defaultGroup": "default",
