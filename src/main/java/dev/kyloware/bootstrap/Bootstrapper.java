@@ -2,6 +2,7 @@ package dev.kyloware.bootstrap;
 
 import dev.kyloware.KyloWare;
 import dev.kyloware.client.ClientServices;
+import dev.kyloware.config.ConfigManager;
 import dev.kyloware.features.hud.WatermarkHud;
 import dev.kyloware.features.movement.SprintFeature;
 import dev.kyloware.registry.FeatureRegistry;
@@ -24,6 +25,9 @@ public final class Bootstrapper {
         WatermarkHud watermark = new WatermarkHud();
         registry.register(watermark);
         watermark.enable();
+
+        ClientServices.configManager = new ConfigManager();
+        ClientServices.configManager.load();
 
         this.clientBooted = true;
         KyloWare.LOGGER.info("KyloWare client initialization completed.");

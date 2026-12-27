@@ -63,9 +63,6 @@ public class FeatureRegistry implements GameAccess {
 
     @Subscribe
     private void onKeyPress(KeyPressSignal signal) {
-        if (KeyUtils.isPhysicallyDown(new Hotkey(292, Hotkey.Mode.TOGGLE, false))) {
-            return;
-        }
         for (Feature feature : this.features) {
             Hotkey hotkey = feature.getHotkey();
             if (hotkey.isUnbound()) {
