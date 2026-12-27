@@ -3,6 +3,9 @@ package dev.kyloware.bootstrap;
 import dev.kyloware.KyloWare;
 import dev.kyloware.client.ClientServices;
 import dev.kyloware.config.ConfigManager;
+import dev.kyloware.features.hud.CoordsHud;
+import dev.kyloware.features.hud.ModuleListHud;
+import dev.kyloware.features.hud.TotemsHud;
 import dev.kyloware.features.hud.WatermarkHud;
 import dev.kyloware.features.movement.SprintFeature;
 import dev.kyloware.registry.FeatureRegistry;
@@ -22,9 +25,22 @@ public final class Bootstrapper {
         FeatureRegistry registry = ClientServices.featureRegistry;
 
         registry.register(new SprintFeature());
+
         WatermarkHud watermark = new WatermarkHud();
         registry.register(watermark);
         watermark.enable();
+
+        CoordsHud coords = new CoordsHud();
+        registry.register(coords);
+        coords.enable();
+
+        TotemsHud totems = new TotemsHud();
+        registry.register(totems);
+        totems.enable();
+
+        ModuleListHud moduleList = new ModuleListHud();
+        registry.register(moduleList);
+        moduleList.enable();
 
         ClientServices.configManager = new ConfigManager();
         ClientServices.configManager.load();

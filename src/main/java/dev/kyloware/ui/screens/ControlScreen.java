@@ -5,6 +5,7 @@ import dev.kyloware.client.ClientServices;
 import dev.kyloware.client.GameAccess;
 import dev.kyloware.feature.Feature;
 import dev.kyloware.feature.FeatureCategory;
+import dev.kyloware.feature.Hotkey;
 import dev.kyloware.option.BoolOption;
 import dev.kyloware.option.ChoiceOption;
 import dev.kyloware.option.Option;
@@ -30,6 +31,7 @@ public class ControlScreen extends Screen implements GameAccess {
 
     private FeatureCategory selectedCategory = FeatureCategory.MOVEMENT;
     private Feature expandedFeature;
+    private Feature bindingFeature;
     private double scrollOffset;
 
     public ControlScreen() {
@@ -88,14 +90,17 @@ public class ControlScreen extends Screen implements GameAccess {
                     graphics.drawString(MC.font, option.getName() + ": " + option.getValue(), CONTENT_X + 12, optY + 3, 0xFFCCCCCC, true);
                     optY += 14;
                 }
-                y = optY + 2;
+                graphics.fill(CONTENT_X + 8, optY, CONTENT_X + CONTENT_W, optY + 14, 0xCC2B2B2B);
+                String bindLabel = "Bind: " + (feature.getHotkey().isUnbound() ? "None" : feature.getHotkey().getDisplayName());
+                graphics.drawString(MC.font, bindLabel, CONTENT_X + 12, optY + 3, 0xFFFFAA00, true);
+                y = optY + 16;
             } else {
                 y += 18;
             }
         }
         graphics.disableScissor();
 
-        String footer = KyloWare.NAME + " v" + KyloWare.VERSION + " | RMB: options | RS / ESC: close";
+        String footer = KyloWare.NAME + " v" + KyloWare.VERSION + " | RMB: options | LMB bind row: set key | RS / ESC: close";
         graphics.drawString(MC.font, footer, CONTENT_X, this.height - 12, 0xFF888888, true);
     }
 
@@ -142,7 +147,11 @@ public class ControlScreen extends Screen implements GameAccess {
                         }
                         y += 14;
                     }
-                    y += 2;
+                    if (my >= y && my < y + 14) {
+                        this.bindingFeature = feature;
+                        return true;
+                    }
+                    y += 16;
                 } else {
                     y += 2;
                 }
@@ -174,6 +183,15 @@ public class ControlScreen extends Screen implements GameAccess {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (this.bindingFeature != null) {
+            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                this.bindingFeature = null;
+                return true;
+            }
+            this.bindingFeature.setHotkey(new Hotkey(event.key(), Hotkey.Mode.TOGGLE, false));
+            this.bindingFeature = null;
+            return true;
+        }
         if (event.key() == GLFW.GLFW_KEY_ESCAPE || event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
             this.onClose();
             return true;
