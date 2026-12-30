@@ -1,11 +1,12 @@
 package dev.kyloware.features.hud;
 
 import dev.kyloware.KyloWare;
-import dev.kyloware.client.GameAccess;
 import dev.kyloware.feature.HudElement;
 import dev.kyloware.option.BoolOption;
 import dev.kyloware.option.TextOption;
 import dev.kyloware.signals.HudDrawSignal;
+import dev.kyloware.ui.UiDraw;
+import dev.kyloware.ui.UiStyle;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -33,20 +34,18 @@ public class WatermarkHud extends HudElement {
         if (this.versionOption.getValue()) {
             text = text + " v" + KyloWare.VERSION;
         }
-        int textWidth = MC.font.width(text);
-        this.width = size + 4 + textWidth;
+        this.width = size + 4 + MC.font.width(text);
         this.height = size;
         int px = this.x;
         int py = this.y;
-        graphics.fill(px - 2, py - 2, px + this.width + 2, py + this.height + 2, 0x55000000);
+        UiDraw.fillRounded(graphics, px - 2, py - 2, this.width + 4, this.height + 4, Math.min(UiStyle.cornerRadius(), 4), UiStyle.hudBackground());
+        graphics.fill(px, py + 2, px + 1, py + size - 2, UiStyle.primary());
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate((float) px, (float) py);
         pose.scale((float) size / (float) TEX_SIZE, (float) size / (float) TEX_SIZE);
         graphics.blit(RenderPipelines.GUI_TEXTURED, LOGO, 0, 0, 0.0F, 0.0F, TEX_SIZE, TEX_SIZE, TEX_SIZE, TEX_SIZE);
         pose.popMatrix();
-        int textX = px + size + 4;
-        int textY = py + (size - 8) / 2;
-        graphics.drawString(MC.font, Component.literal(text), textX, textY, 0xFFFFFFFF, true);
+        graphics.drawString(MC.font, Component.literal(text), px + size + 4, py + (size - 8) / 2, UiStyle.text(), true);
     }
 }

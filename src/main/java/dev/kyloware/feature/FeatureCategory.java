@@ -9,8 +9,7 @@ public enum FeatureCategory implements LabeledEntry {
     PLAYER("Player"),
     EXPLOIT("Exploit"),
     MISC("Misc"),
-    CLIENT("Client"),
-    HUD("HUD");
+    CLIENT("Client");
 
     private final String displayName;
 

@@ -9,7 +9,10 @@
   "client": [
     "GuiMixin",
     "KeyboardHandlerMixin",
-    "MinecraftMixin"
+    "MinecraftMixin",
+    "OptionInstanceMixin",
+    "PauseScreenMixin",
+    "ScreenInvoker"
   ],
   "injectors": {
     "defaultRequire": 0,

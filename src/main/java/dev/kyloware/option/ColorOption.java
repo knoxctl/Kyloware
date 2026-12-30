@@ -6,6 +6,12 @@ import com.google.gson.JsonPrimitive;
 import java.util.function.Predicate;
 
 public class ColorOption extends Option<Integer> {
+    private static final int[] PALETTE = {
+            0xFF6EC8FF, 0xFF7CFFCB, 0xFFFFC857,
+            0xFFFF6B6B, 0xFFC792EA, 0xFF9AD0FF,
+            0xFF0E1A26, 0xFFFFFFFF
+    };
+
     public ColorOption(String name, int defaultValue) {
         super(name, defaultValue);
     }
@@ -28,6 +34,25 @@ public class ColorOption extends Option<Integer> {
 
     public int getAlpha() {
         return (this.getValue() >> 24) & 0xFF;
+    }
+
+    public int cycle(boolean forward) {
+        int current = this.getValue();
+        int index = -1;
+        for (int i = 0; i < PALETTE.length; i++) {
+            if (PALETTE[i] == current) {
+                index = i;
+                break;
+            }
+        }
+        int next;
+        if (index < 0) {
+            next = forward ? 0 : PALETTE.length - 1;
+        } else {
+            next = (index + (forward ? 1 : -1) + PALETTE.length) % PALETTE.length;
+        }
+        this.setValue(PALETTE[next]);
+        return PALETTE[next];
     }
 
     @Override

@@ -19,6 +19,7 @@ public abstract class Feature extends Named implements Switchable, GameAccess, C
     private Hotkey hotkey;
     private boolean enabled;
     private boolean drawn;
+    private long lastEnabledAt;
 
     public Feature(String name, String description, FeatureCategory category) {
         super(name);
@@ -38,53 +39,25 @@ public abstract class Feature extends Named implements Switchable, GameAccess, C
         return option;
     }
 
-    public boolean register(Option<?> option) {
-        return this.options.add(option);
-    }
-
-    public boolean unregister(Option<?> option) {
-        return this.options.remove(option);
-    }
-
-    public List<Option<?>> getOptions() {
-        return this.options;
-    }
-
-    public FeatureCategory getCategory() {
-        return this.category;
-    }
-
-    public Hotkey getHotkey() {
-        return this.hotkey;
-    }
-
-    public void setHotkey(Hotkey hotkey) {
-        this.hotkey = hotkey;
-    }
-
-    public void modifyHotkey(Function<Hotkey, Hotkey> modifier) {
-        this.hotkey = modifier.apply(this.hotkey);
-    }
-
-    public boolean isDrawn() {
-        return this.drawn;
-    }
-
-    public void setDrawn(boolean drawn) {
-        this.drawn = drawn;
-    }
+    public boolean register(Option<?> option) { return this.options.add(option); }
+    public boolean unregister(Option<?> option) { return this.options.remove(option); }
+    public List<Option<?>> getOptions() { return this.options; }
+    public FeatureCategory getCategory() { return this.category; }
+    public Hotkey getHotkey() { return this.hotkey; }
+    public void setHotkey(Hotkey hotkey) { this.hotkey = hotkey; }
+    public void modifyHotkey(Function<Hotkey, Hotkey> modifier) { this.hotkey = modifier.apply(this.hotkey); }
+    public boolean isDrawn() { return this.drawn; }
+    public void setDrawn(boolean drawn) { this.drawn = drawn; }
+    public long getLastEnabledAt() { return this.lastEnabledAt; }
 
     @Override
-    public boolean isToggled() {
-        return this.enabled;
-    }
+    public boolean isToggled() { return this.enabled; }
 
     @Override
     public void enable() {
-        if (this.enabled) {
-            return;
-        }
+        if (this.enabled) return;
         this.enabled = true;
+        this.lastEnabledAt = System.currentTimeMillis();
         SIGNALS.register(this);
         SIGNALS.dispatch(new FeatureToggleSignal(this));
         this.onEnable();
@@ -92,67 +65,41 @@ public abstract class Feature extends Named implements Switchable, GameAccess, C
 
     @Override
     public void disable() {
-        if (!this.enabled) {
-            return;
-        }
+        if (!this.enabled) return;
         SIGNALS.unregister(this);
         this.enabled = false;
         SIGNALS.dispatch(new FeatureToggleSignal(this));
         this.onDisable();
     }
 
-    public void onEnable() {
-    }
-
-    public void onDisable() {
-    }
-
-    public String getInfo() {
-        return null;
-    }
-
-    public String getInfoString() {
-        return this.getInfo() == null ? this.getName() : this.getName() + " [" + this.getInfo() + "]";
-    }
+    public void onEnable() {}
+    public void onDisable() {}
+    public String getInfo() { return null; }
+    public String getInfoString() { return this.getInfo() == null ? this.getName() : this.getName() + " [" + this.getInfo() + "]"; }
 
     @Override
-    public String getConfigName() {
-        return this.getName();
-    }
+    public String getConfigName() { return this.getName(); }
 
     @Override
     public void fromJson(JsonElement json) {
-        if (!(json instanceof JsonObject object)) {
-            return;
-        }
+        if (!(json instanceof JsonObject object)) return;
         if (object.has("settings") && object.get("settings").isJsonObject()) {
             JsonObject settings = object.getAsJsonObject("settings");
             for (Option<?> option : this.options) {
-                if (option.isExcludedFromConfig()) {
-                    continue;
-                }
+                if (option.isExcludedFromConfig()) continue;
                 if (settings.has(option.getConfigName())) {
-                    try {
-                        option.fromJson(settings.get(option.getConfigName()));
-                    } catch (Exception ignored) {
-                    }
+                    try { option.fromJson(settings.get(option.getConfigName())); } catch (Exception ignored) {}
                 }
             }
         }
-        if (object.has("drawn")) {
-            this.setDrawn(object.get("drawn").getAsBoolean());
-        }
+        if (object.has("drawn")) this.setDrawn(object.get("drawn").getAsBoolean());
         if (object.has("key")) {
             int code = object.get("key").getAsInt();
-            Hotkey.Mode mode = object.has("state")
-                    ? Hotkey.Mode.fromSerializedName(object.get("state").getAsString())
-                    : Hotkey.Mode.TOGGLE;
+            Hotkey.Mode mode = object.has("state") ? Hotkey.Mode.fromSerializedName(object.get("state").getAsString()) : Hotkey.Mode.TOGGLE;
             boolean mouse = object.has("mouse") && object.get("mouse").getAsBoolean();
             this.setHotkey(new Hotkey(code, mode, mouse));
         }
-        if (object.has("enabled")) {
-            this.setToggled(object.get("enabled").getAsBoolean());
-        }
+        if (object.has("enabled")) this.setToggled(object.get("enabled").getAsBoolean());
     }
 
     @Override
@@ -166,10 +113,7 @@ public abstract class Feature extends Named implements Switchable, GameAccess, C
         JsonObject settings = new JsonObject();
         for (Option<?> option : this.options) {
             if (!option.isGroupOnly() && !option.isExcludedFromConfig()) {
-                try {
-                    settings.add(option.getConfigName(), option.toJson());
-                } catch (Exception ignored) {
-                }
+                try { settings.add(option.getConfigName(), option.toJson()); } catch (Exception ignored) {}
             }
         }
         object.add("settings", settings);

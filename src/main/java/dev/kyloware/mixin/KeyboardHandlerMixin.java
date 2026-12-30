@@ -1,9 +1,11 @@
 package dev.kyloware.mixin;
 
+import dev.kyloware.client.ClientServices;
 import dev.kyloware.client.GameAccess;
+import dev.kyloware.feature.Hotkey;
+import dev.kyloware.features.client.KeybindsFeature;
 import dev.kyloware.signals.KeyPressSignal;
 import dev.kyloware.ui.screens.ControlScreen;
-import dev.kyloware.ui.screens.HudEditorScreen;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
@@ -16,17 +18,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class KeyboardHandlerMixin {
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void kyloware$keyPress(long windowHandle, int action, KeyEvent keyEvent, CallbackInfo ci) {
-        if (action == 1 && keyEvent.key() == GLFW.GLFW_KEY_RIGHT_SHIFT && GameAccess.MC.screen == null) {
+        if (action != 1) return;
+        if (GameAccess.MC.screen != null) return;
+        KeybindsFeature kb = ClientServices.keybindsFeature;
+        Hotkey guiKey = kb == null ? Hotkey.toggle(GLFW.GLFW_KEY_RIGHT_SHIFT, false) : kb.guiKeyOption.getValue();
+        if (guiKey != null && !guiKey.isUnbound() && !guiKey.mouse() && guiKey.code() == keyEvent.key()) {
             GameAccess.MC.setScreen(new ControlScreen());
             ci.cancel();
             return;
         }
-        if (action == 1 && keyEvent.key() == GLFW.GLFW_KEY_RIGHT_ALT && GameAccess.MC.screen == null) {
-            GameAccess.MC.setScreen(new HudEditorScreen());
-            ci.cancel();
-            return;
-        }
-        if (action == 1 && keyEvent.key() >= 0 && GameAccess.MC.screen == null) {
+        if (keyEvent.key() >= 0) {
             GameAccess.SIGNALS.dispatch(new KeyPressSignal(keyEvent.key(), false));
         }
     }
